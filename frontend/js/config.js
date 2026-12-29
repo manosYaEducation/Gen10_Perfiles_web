@@ -1,21 +1,22 @@
-window.API_URL = (window.location.hostname === 'localhost' || 
+window.API_URL = (window.location.hostname === 'localhost' ||
   window.location.hostname === '127.0.0.1')
 ? 'http://localhost/Gen10_Perfiles_web/'
 : 'https://kreative.alphadocere.cl';
 
 
 
-window.API_URL_PHP = (window.location.hostname === 'localhost' || 
+window.API_URL_PHP = (window.location.hostname === 'localhost' ||
   window.location.hostname === '127.0.0.1')
 ? 'http://localhost/Gen10_Perfiles_web/backend/'
 : 'https://kreative.alphadocere.cl/backend/';
 
 document.addEventListener("DOMContentLoaded", async () => {
   const perfilLink = document.getElementById("perfil-link");
+  const crearPerfilLink = document.getElementById("crear-perfil-link");
 
-  if (!perfilLink) return; // Si el botón no existe, salir
+  if (!perfilLink) return; // Esta página no tiene el menú de perfil
 
-  perfilLink.style.display = "none"; // Ocultar por defecto
+  perfilLink.style.display = "none"; // "Perfil" oculto por defecto (se muestra solo si existe perfil)
 
   const email = localStorage.getItem("userEmail") || sessionStorage.getItem("userEmail");
   if (!email) return; // No hay sesión iniciada
@@ -26,9 +27,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const result = await response.json();
 
     if (result.success && result.profile) {
+      // El usuario YA tiene perfil: mostrar "Perfil" y ocultar "Crear mi perfil"
       perfilLink.href = `frontend/perfiles/profile-template.php?id=${result.profile.id}`;
-      perfilLink.style.display = "block"; // Mostrar si todo está correcto
+      perfilLink.style.display = "block";
+      if (crearPerfilLink) crearPerfilLink.style.display = "none";
     }
+    // Si no tiene perfil, se mantiene "Crear mi perfil" visible (estado por defecto del HTML)
   } catch (error) {
     console.error("Error al buscar perfil:", error);
   }
