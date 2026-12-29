@@ -89,7 +89,9 @@ async function createUser(event) {
                     timer: 1500
                 });
                 setTimeout(() => {
-                    window.location.href = "index-admin.html";
+                    // Volver al inicio tras guardar: así un usuario con cuenta (no admin)
+                    // no queda rebotado en el panel de administración.
+                    window.location.href = "../index.html";
                 }, 1600);
             } else if (result.warning) {
                 // Solo el teléfono coincide → preguntar si está seguro para guardar de todos formas
