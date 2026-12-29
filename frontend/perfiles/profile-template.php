@@ -40,6 +40,11 @@
             <section id="about">
                 <div id="resume-section-hero">
                     <div class="profile-cover" role="img" aria-label="Banner del perfil">
+                        <!-- 🔹 Volver al inicio: flecha dentro del banner, esquina superior izquierda -->
+                        <a href="../../index.html" title="Volver al inicio" aria-label="Volver al inicio"
+                           style="position: absolute; top: 16px; left: 16px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; background: rgba(255,255,255,0.22); color: #fff; border-radius: 50%; text-decoration: none; font-size: 18px;">
+                            <i class="fas fa-arrow-left"></i>
+                        </a>
                         <span class="profile-cover-brand" aria-hidden="true">K</span>
                     </div>
                     <div class="profile-identity-row">
@@ -53,6 +58,12 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr; width: 100%; padding: 20px 30px 20px 30px; box-sizing: border-box;">
                     <div style="display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding-right: 20px;">
                         <h1 id="name-hero" style="margin-top: 0; margin-bottom: 15px; text-align: left; font-size: 42px; display: block !important; width: 100% !important;" class="mb-0"><?php echo htmlspecialchars($profile['name']); ?></h1>
+                        <!-- 🔹 Botón para editar, visible solo cuando el perfil que ves es el tuyo -->
+                        <a id="editar-perfil-btn" href="#" style="display: none; margin-bottom: 15px; text-decoration: none;">
+                            <button type="button" style="background: #4caf4f; color: #fff; border: none; padding: 8px 18px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 15px;">
+                                <i class="fas fa-pen" style="margin-right: 6px;"></i> Editar perfil
+                            </button>
+                        </a>
                         <p id="location-text" style="margin: 0 0 8px 0; font-size: 16px; font-weight: 500; color: #333;">
                             <i class="fas fa-map-marker-alt" style="color: #4caf4f; margin-right: 8px;"></i> Cargando ubicación...
                         </p>
@@ -142,5 +153,32 @@
         <script src="../js/read_user.js" crossorigin="anonymous"></script>
         <script src="../js/resenas.js"></script>
         <script src="../js/user-projects.js"></script>
+        <!-- 🔹 Muestra "Editar perfil" solo si el perfil que estás viendo es el tuyo -->
+        <script>
+          (async () => {
+            const editBtn = document.getElementById("editar-perfil-btn");
+            if (!editBtn) return;
+
+            const viewedId = new URLSearchParams(window.location.search).get("id");
+            if (!viewedId) return;
+
+            const email = localStorage.getItem("userEmail") || sessionStorage.getItem("userEmail");
+            if (!email) return; // No hay sesión iniciada
+
+            try {
+              const apiUrl = window.API_URL_PHP || "http://localhost/Gen10_Perfiles_web/backend/";
+              const res = await fetch(`${apiUrl}read_profile_by_email.php?email=${encodeURIComponent(email)}`);
+              const data = await res.json();
+
+              // Solo si el perfil del usuario logueado coincide con el que se está viendo
+              if (data.success && data.profile && String(data.profile.id) === String(viewedId)) {
+                editBtn.href = `../actualizar-perfil.html?id=${viewedId}`;
+                editBtn.style.display = "inline-block";
+              }
+            } catch (e) {
+              console.error("Error verificando dueño del perfil:", e);
+            }
+          })();
+        </script>
     </body>
 </html>
