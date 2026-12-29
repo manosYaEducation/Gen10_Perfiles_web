@@ -11,6 +11,20 @@ window.API_URL_PHP = (window.location.hostname === 'localhost' ||
 : 'https://kreative.alphadocere.cl/backend/';
 
 document.addEventListener("DOMContentLoaded", async () => {
+  // Mostrar "Panel de administración" solo a quien tiene el rol admin_k; ocultarlo al resto
+  const adminPanelLink = document.getElementById("admin-panel-link");
+  if (adminPanelLink) {
+    let esAdmin = false;
+    try {
+      const roles = JSON.parse(localStorage.getItem("roles") || "[]");
+      const proyectoId = parseInt(localStorage.getItem("proyectoActual")) || 1;
+      esAdmin = roles.some(r => r.proyecto_id == proyectoId && (r.nombre_rol || "").toLowerCase() === "admin_k");
+    } catch (e) {
+      console.error("Error leyendo roles:", e);
+    }
+    adminPanelLink.style.display = esAdmin ? "block" : "none";
+  }
+
   const perfilLink = document.getElementById("perfil-link");
   const crearPerfilLink = document.getElementById("crear-perfil-link");
 
